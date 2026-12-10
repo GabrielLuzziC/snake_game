@@ -1,0 +1,17 @@
+# Quartus: banco de dados e saidas da compilacao
+db/
+incremental_db/
+output_files/
+greybox_tmp/
+*.qws
+*.bak
+output_compile.log
+
+# ModelSim
+sim/work/
+sim/transcript
+sim/*.log
+*.wlf
+
+# VHDL gerado a partir dos .bdf (recriado pelo sim/rodar_testes.ps1)
+sim/gerado/
