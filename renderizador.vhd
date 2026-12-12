@@ -30,33 +30,48 @@ end entity;
 
 architecture rtl of renderizador is
     signal von_d : std_logic := '0';
-    signal px_d, py_d : unsigned(3 downto 0) := (others => '0');  -- pixel dentro da celula
+    signal x_d, y_d : unsigned(9 downto 0) := (others => '0');
     signal cor_r : std_logic_vector(11 downto 0) := (others => '0');
 begin
     vid_pos <= y(8 downto 4) & x(9 downto 4);
 
     process (clk)
         variable cor, fundo : std_logic_vector(11 downto 0);  -- RRRRGGGGBBBB
-        variable espaco, miolo : boolean;
+        variable px, py : unsigned(3 downto 0);
+        variable espaco, borda_arena, miolo_comida, canto_comida, brilho : boolean;
     begin
         if rising_edge(clk) then
-            -- estagio 1: acompanha a leitura da RAM
+            -- Estagio 1: acompanha o tempo de leitura da RAM (1 clock de atraso)
             von_d <= video_on;
-            px_d  <= unsigned(x(3 downto 0));
-            py_d  <= unsigned(y(3 downto 0));
+            x_d   <= unsigned(x);
+            y_d   <= unsigned(y);
 
-            -- estagio 2: cor
+            -- Coordenadas locais (0 a 15) dentro da celula de 16x16 pixels
+            px := x_d(3 downto 0);
+            py := y_d(3 downto 0);
+
+            -- Estagio 2: definicao das cores e formas
             case estado is
                 when EST_INICIO    => fundo := x"113";
                 when EST_GAME_OVER => fundo := x"400";
                 when others        => fundo := x"111";   -- JOGANDO
             end case;
-            espaco := px_d = 0 or py_d = 0;
-            miolo  := px_d >= 3 and px_d <= 13 and py_d >= 3 and py_d <= 13;
+
+            -- Linha fina de 2 pixels delimitando toda a arena (640x480)
+            borda_arena := (x_d < 2) or (x_d >= 638) or (y_d < 2) or (y_d >= 478);
+
+            -- Separacao de 1 pixel entre os segmentos da cobra
+            espaco := (px = 0) or (py = 0);
+
+            -- Geometria da comida arredondada (quadrado de 10x10 sem os 4 cantos)
+            miolo_comida := (px >= 3 and px <= 12) and (py >= 3 and py <= 12);
+            canto_comida := ((px = 3 or px = 12) and (py = 3 or py = 12));
+            brilho       := (px >= 5 and px <= 6) and (py >= 5 and py <= 6);
 
             case vid_val is
                 when CEL_CORPO =>
                     if espaco then cor := fundo; else cor := x"0B0"; end if;
+
                 when CEL_CABECA =>
                     if espaco then
                         cor := fundo;
@@ -65,15 +80,34 @@ begin
                     else
                         cor := x"9F3";
                     end if;
+
                 when CEL_COMIDA =>
-                    if miolo then cor := x"F11"; else cor := fundo; end if;
+                    if brilho then
+                        cor := x"FFF";   -- Ponto branco de brilho (2x2 pixels)
+                    elsif miolo_comida and not canto_comida then
+                        cor := x"F11";   -- Corpo vermelho arredondado da fruta
+                    else
+                        cor := fundo;
+                    end if;
+
                 when others =>
                     cor := fundo;
             end case;
 
+            -- Sobrepoe a moldura da tela (exceto se a cobra encostar exatamente nela)
+            if borda_arena and (vid_val = CEL_VAZIA) then
+                if estado = EST_GAME_OVER then
+                    cor := x"F44";       -- Borda vermelha clara no Game Over
+                else
+                    cor := x"557";       -- Borda cinza-azulada discreta
+                end if;
+            end if;
+
+            -- Fora da area visivel (blanking), VGA exige preto absoluto
             if von_d = '0' then
                 cor := x"000";
             end if;
+
             cor_r <= cor;
         end if;
     end process;
