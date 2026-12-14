@@ -72,13 +72,4 @@ refer to the applicable agreement for further details.
 		(text "start" (rect 178 59 195 71)(font "Arial" ))
 		(line (pt 216 64)(pt 200 64)(line_width 1))
 	)
-	(parameter
-		"CICLOS"
-		"250000"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(drawing
-		(rectangle (rect 16 16 200 96)(line_width 1))
-	)
-	(annotation_block (parameter)(rect 232 -64 332 16))
 )

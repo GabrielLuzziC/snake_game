@@ -1,67 +1,55 @@
 --------------------------------------------------------------------------------
 -- debounce.vhd
--- Condicionamento de N botoes mecanicos (usado dentro do sincronizador_botoes):
+-- Condicionamento de UM botao mecanico (usado 8 vezes no esquematico
+-- sincronizador_botoes.bdf):
 --   1) sincronizador de 2 flip-flops (evita metaestabilidade)
 --   2) debounce: o nivel so muda depois de ficar CICLOS clocks estavel
 --   3) deteccao de borda: 1 pulso de 1 clock a cada aperto
 --
--- Entradas ativas em '1' (inverter no top se o botao for ativo em '0').
--- Com clk = 25 MHz, CICLOS = 250_000 da 10 ms de filtro.
+-- Entrada ativa em '0' (como os botoes da placa e do shield): o bloco ja
+-- inverte. Com clk = 25 MHz, CICLOS = 250000 da 10 ms de filtro.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
 
 entity debounce is
-    generic (
-        N      : positive := 1;
-        CICLOS : positive := 250_000
-    );
     port (
         clk     : in  std_logic;
         rst     : in  std_logic;
-        entrada : in  std_logic_vector(N - 1 downto 0);  -- bruto, assincrono
-        nivel   : out std_logic_vector(N - 1 downto 0);  -- filtrado
-        pulso   : out std_logic_vector(N - 1 downto 0)   -- 1 clock por aperto
+        botao_n : in  std_logic;   -- botao bruto ('0' = apertado), assincrono
+        nivel   : out std_logic;   -- '1' enquanto apertado (ja filtrado)
+        pulso   : out std_logic    -- '1' por 1 clock a cada aperto
     );
 end entity;
 
 architecture rtl of debounce is
-    type cont_vetor_t is array (0 to N - 1) of natural range 0 to CICLOS - 1;
+    constant CICLOS : integer := 250000;   -- 10 ms a 25 MHz
 
-    signal sinc1, sinc2 : std_logic_vector(N - 1 downto 0) := (others => '0');
-    signal estavel      : std_logic_vector(N - 1 downto 0) := (others => '0');
-    signal pulso_r      : std_logic_vector(N - 1 downto 0) := (others => '0');
-    signal cont         : cont_vetor_t := (others => 0);
+    signal sinc1, sinc2 : std_logic := '0';
+    signal estavel      : std_logic := '0';
+    signal cont         : integer range 0 to CICLOS - 1 := 0;
 begin
-
     process (clk)
     begin
         if rising_edge(clk) then
-            sinc1 <= entrada;
-            sinc2 <= sinc1;
+            sinc1 <= not botao_n;           -- inverte e sincroniza (FF 1)
+            sinc2 <= sinc1;                 -- (FF 2)
+            pulso <= '0';
 
             if rst = '1' then
-                estavel <= (others => '0');
-                pulso_r <= (others => '0');
-                cont    <= (others => 0);
+                estavel <= '0';
+                cont    <= 0;
+            elsif sinc2 = estavel then      -- nada mudou: zera o filtro
+                cont <= 0;
+            elsif cont = CICLOS - 1 then    -- ficou 10 ms diferente: aceita
+                estavel <= sinc2;
+                cont    <= 0;
+                pulso   <= sinc2;           -- pulso so no aperto
             else
-                for i in 0 to N - 1 loop
-                    pulso_r(i) <= '0';
-                    if sinc2(i) = estavel(i) then
-                        cont(i) <= 0;                    -- sem mudanca: zera o filtro
-                    elsif cont(i) = CICLOS - 1 then
-                        estavel(i) <= sinc2(i);          -- mudanca confirmada
-                        cont(i)    <= 0;
-                        pulso_r(i) <= sinc2(i);          -- pulso so no aperto
-                    else
-                        cont(i) <= cont(i) + 1;
-                    end if;
-                end loop;
+                cont <= cont + 1;
             end if;
         end if;
     end process;
 
     nivel <= estavel;
-    pulso <= pulso_r;
 end architecture;

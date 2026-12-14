@@ -61,7 +61,7 @@ set_global_assignment -name VHDL_FILE pll_sys.vhd
 set_global_assignment -name VHDL_FILE snake_pkg.vhd
 set_global_assignment -name VHDL_FILE reset_sync.vhd
 set_global_assignment -name VHDL_FILE debounce.vhd
-set_global_assignment -name VHDL_FILE sincronizador_botoes.vhd
+set_global_assignment -name BDF_FILE sincronizador_botoes.bdf
 set_global_assignment -name VHDL_FILE decod_direcao.vhd
 set_global_assignment -name VHDL_FILE gerador_tick.vhd
 set_global_assignment -name VHDL_FILE fsm_jogo.vhd

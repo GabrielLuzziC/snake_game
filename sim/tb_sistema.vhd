@@ -20,8 +20,8 @@
 --
 -- Para tornar o teste deterministico, o valor do LFSR e forcado durante o
 -- sorteio das comidas (a comida cai bem na frente da cobra).
--- Debounce reduzido para 50 clocks: o run_tb.do sobrescreve o generic CICLOS
--- da instancia u_botoes com vsim -G.
+-- Os botoes passam pelo debounce real (10 ms): cada aperto segura o botao
+-- por 12 ms e espera mais 12 ms depois de soltar.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -205,9 +205,9 @@ begin
         procedure aperta(d : natural) is
         begin
             ARDUINO_IO(d) <= '0';
-            wait for 20 us;
+            wait for 12 ms;              -- mais que o filtro de 10 ms
             ARDUINO_IO(d) <= '1';
-            wait for 20 us;
+            wait for 12 ms;
         end procedure;
 
         -- espera a cabeca sair de (x0,y0) na tela; devolve a nova posicao
@@ -282,8 +282,9 @@ begin
 
         ------------------------------------------------ 5) start pelo KEY1 -> INICIO
         KEY(1) <= '0';
-        wait for 20 us;
+        wait for 12 ms;
         KEY(1) <= '1';
+        wait for 12 ms;
         quadros(3);
         confere(LEDR(7) = '1' and LEDR(8) = '0', "5) reinicio nao levou a INICIO");
         confere(placar = 0, "5) placar nao zerou");

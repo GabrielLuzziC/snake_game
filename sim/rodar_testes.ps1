@@ -1,10 +1,10 @@
 # Roda todos os testbenches no ModelSim (modo texto) e mostra o resultado.
 # Uso, dentro da pasta sim:   .\rodar_testes.ps1
-#   -Rapido : pula o tb_sistema (sistema completo, leva alguns minutos)
+#   -Rapido : pula o tb_sistema (sistema completo, leva horas)
 #   -SoGerar: so gera o VHDL dos esquematicos (sim/gerado) e sai
 #
-# Antes de simular, converte os esquematicos snake_game.bdf e logica_jogo.bdf
-# em VHDL (o mesmo que File > Create/Update > Create HDL Design File from
+# Antes de simular, converte os esquematicos (.bdf) em VHDL (o mesmo que
+# File > Create/Update > Create HDL Design File from
 # Current File, no Quartus). Assim a simulacao usa sempre o esquematico atual.
 param([switch]$Rapido, [switch]$SoGerar)
 $ErrorActionPreference = 'Continue'
@@ -15,7 +15,7 @@ Set-Location $PSScriptRoot
 # ------------------------------------------------ esquematicos -> VHDL
 New-Item -ItemType Directory -Force gerado | Out-Null
 Push-Location ..
-foreach ($bdf in 'logica_jogo', 'snake_game') {
+foreach ($bdf in 'sincronizador_botoes', 'logica_jogo', 'snake_game') {
     $saida = & "$quartus\quartus_map.exe" --read_settings_files=on --write_settings_files=off `
         snake_game -c snake_game "--convert_bdf_to_vhdl=$bdf.bdf" 2>&1 | Out-String
     if ($saida -notmatch 'was successful') {
