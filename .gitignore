@@ -15,3 +15,6 @@ sim/*.log
 
 # VHDL gerado a partir dos .bdf (recriado pelo sim/rodar_testes.ps1)
 sim/gerado/
+
+# Simulation Waveform Editor (vwf/)
+simulation/

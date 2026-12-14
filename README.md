@@ -7,9 +7,11 @@ O jogo da cobrinha roda na placa **Terasic DE10-Lite** (Intel MAX 10, 10M50DAF48
 sai em VGA 640×480 a 60 Hz e o jogador usa os botões do **Joystick Shield V1** para Arduino.
 
 O top-level é um **esquemático (`snake_game.bdf`)** que segue o diagrama de blocos da proposta.
-Cada bloco é um arquivo VHDL com o seu símbolo (`.bsf`), e o bloco "Lógica do jogo" é outro
-esquemático (`logica_jogo.bdf`). O único IP do Quartus é a PLL. As memórias da grade e da fila são
-inferidas a partir do VHDL.
+Cada bloco é um arquivo VHDL com o seu símbolo (`.bsf`) ou outro esquemático: `logica_jogo.bdf`
+(lógica do jogo), `sincronizador_botoes.bdf` (botões) e `sincronismo_vga.bdf` (vídeo). A máquina de
+estados do jogo foi desenhada no **State Machine Editor** (`controle_jogo.smf`), e o driver VGA é o
+`VGA_drvr.vhd` fornecido na disciplina. O único IP do Quartus é a PLL. As memórias da grade e da
+fila são inferidas a partir do VHDL.
 
 ---
 
@@ -66,8 +68,8 @@ continuar na placa depois de desligar, grave o `output_files/snake_game.pof` na 
 | LEDR9 | PLL travada |
 | Fundo da tela | Azulado = INICIO, cinza = JOGANDO, vermelho-escuro = GAME_OVER |
 
-O jogo começa parado, com a cobra de 3 segmentos no meio da tela e uma comida. **O start é
-apertar o joystick (K) ou o KEY1.** A cobra anda sozinha. Cada comida soma 1 ponto e 1
+O jogo começa parado, com a cobra de 3 segmentos no meio da tela. **O start é apertar o joystick
+(K) ou o KEY1.** No start a primeira comida é sorteada, e a cobra passa a andar sozinha. Cada comida soma 1 ponto e 1
 segmento. O jogo termina quando a cobra bate na borda ou no próprio corpo. Um comando para o
 lado oposto ao movimento (inversão de 180°) é ignorado.
 
@@ -82,18 +84,20 @@ lado oposto ao movimento (inversão de 180°) é ignorado.
  MAX10_CLK1_50 ─────► │ pll_sys ──clk_pix, pll_locked──► reset_sync │──► clk_pix, rst
  KEY[0] ────────────► └─────────────────────────────────────────────┘
                       ┌──────────── Entradas do jogador ─────────────┐
- ARDUINO_IO[8..2] ──► │ sincronizador_botoes ──dir_pulsos──► decod_direcao ──► dir_pedida, dir_novo
+ ARDUINO_IO[8..2] ──► │ sincronizador_botoes (.bdf: 8 × debounce + OR) ──dir_pulsos──► decod_direcao ──► dir_pedida, dir_novo
  KEY[1] ────────────► │        └──► start, bot_nivel                  │
  SW[1..0] ──────────► │ gerador_tick ◄── frame_start   ──► tick       │
                       └──────────────────────────────────────────────┘
                       ┌──────────── logica_jogo (logica_jogo.bdf) ─────────────┐
- start, dir_*, tick ─►│ fsm_jogo ◄──► corpo_cobra (grade 2048×2 + fila)        │──► vid_val, estado,
- vblank, vid_pos ────►│    ▲  ▲──── detector_colisao     lfsr     pontuacao_bcd │    dir_atual, pontos
+ start, dir_*, tick ─►│ controle_jogo (.smf) ◄──► dados_jogo                   │──► vid_val, estado,
+ vblank, vid_pos ────►│ corpo_cobra (grade 2048×2 + fila)   detector_colisao   │    dir_atual, pontos
+                      │ lfsr   pontuacao_bcd                                   │
                       └────────────────────────────────────────────────────────┘
-                      ┌──────────────────── Vídeo ────────────────────┐
-                      │ vga_sync ──x, y, video_on──► renderizador     │──► VGA_R/G/B, VGA_HS/VS
-                      │    └──vblank, frame_start                     │
-                      └───────────────────────────────────────────────┘
+                      ┌──────────── Vídeo (sincronismo_vga.bdf) ──────────────┐
+                      │ VGA_drvr ──x, y, video_on──► renderizador             │──► VGA_R/G/B
+                      │    ├──HS, VS ──► 2 × DFF ─────────────────────────────│──► VGA_HS/VS
+                      │    └──y ──► sinais_quadro ──► vblank, frame_start     │
+                      └───────────────────────────────────────────────────────┘
  pontos ──► hex7seg ×3 ──► HEX2..HEX0        indicadores ──► LEDR, HEX5 (direção), HEX4/HEX3
 ```
 
@@ -106,19 +110,23 @@ No esquemático, os blocos são ligados por **fios com nome** (por exemplo, `clk
 | Arquivo | Bloco | Função |
 |---|---|---|
 | `snake_game.bdf` | **top-level** | Esquemático: liga todos os blocos aos pinos da DE10-Lite |
-| `logica_jogo.bdf` | Lógica do jogo | Esquemático: FSM, corpo, colisão, LFSR e pontuação |
+| `logica_jogo.bdf` | Lógica do jogo | Esquemático: máquina de estados, dados do jogo, corpo, colisão, LFSR e pontuação |
 | `pll_sys.vhd` | PLL | IP ALTPLL: 50 → 25 MHz (a saída de 10 MHz não é usada) |
 | `reset_sync.vhd` | Gerador de reset | Reset por KEY0 ou PLL destravada, liberado em sincronia com `clk_pix` |
-| `sincronizador_botoes.vhd` | Sincronizador | Condiciona os 7 botões do shield e o KEY1 (usa `debounce.vhd`) |
-| `debounce.vhd` | (sub-bloco) | Sincronizador de 2 FF, debounce de 10 ms, um pulso por aperto |
-| `decod_direcao.vhd` | Decodificador de direção | Guarda a direção do último botão apertado |
+| `sincronizador_botoes.bdf` | Sincronizador | Esquemático: um `debounce` para cada um dos 7 botões do shield e para o KEY1; start = K **ou** KEY1 (porta OR) |
+| `debounce.vhd` | (sub-bloco) | 1 botão: sincronizador de 2 FF, debounce de 10 ms, um pulso por aperto |
+| `decod_direcao.vhd` | Decodificador de direção | Combinacional: botão apertado → código da direção (prioridade cima > direita > baixo > esquerda) |
 | `gerador_tick.vhd` | Divisor (enable) | `tick_jogo` a cada N quadros (N pelas chaves SW1–SW0), no início do retraço |
-| `fsm_jogo.vhd` | FSM do jogo | INICIO / JOGANDO / GAME_OVER (dois processos: registradores + próximo estado) |
+| `controle_jogo.smf` | Máquina de estados | Desenhada no State Machine Editor: INICIO / JOGANDO / GAME_OVER e os passos de cada um (15 estados, saídas de Moore) |
+| `controle_jogo.vhd` | (gerado) | VHDL gerado pelo State Machine Editor a partir do `.smf` (*Tools → Generate HDL File*) |
+| `dados_jogo.vhd` | Dados do jogo | Registradores que a máquina de estados comanda (direção, tick pendente, célula consultada, comida) e as comparações que ela testa |
 | `corpo_cobra.vhd` | Corpo e comida | Grade de ocupação (RAM de porta dupla) e fila circular dos segmentos |
 | `detector_colisao.vhd` | Detector de colisão | Próxima posição da cabeça; borda, corpo e comida |
 | `lfsr.vhd` | LFSR | 16 bits, período máximo (65535) |
 | `pontuacao_bcd.vhd` | Pontuação BCD | Contador de 000 a 999 |
-| `vga_sync.vhd` | Gerador VGA | HSYNC/VSYNC, contadores x/y, `vblank` e `frame_start` |
+| `sincronismo_vga.bdf` | Gerador VGA | Esquemático: `VGA_drvr`, reset invertido (NOT), 2 DFF no HSYNC/VSYNC e `sinais_quadro` |
+| `VGA_drvr.vhd` | (sub-bloco) | Driver VGA fornecido na disciplina, sem alterações: HSYNC/VSYNC e contadores x/y |
+| `sinais_quadro.vhd` | (sub-bloco) | `vblank` (linha 480 em diante) e `frame_start` (1º clock do `vblank`) |
 | `renderizador.vhd` | Renderizador | Conteúdo da grade → cor do pixel (latência de 2 clocks) |
 | `hex7seg.vhd` | Displays | Decodificador BCD para 7 segmentos |
 | `indicadores.vhd` | Indicadores | LEDs (botões, estado, PLL) e letra da direção no HEX5 |
@@ -136,7 +144,8 @@ símbolos. Os barramentos seguem estes códigos (definidos em `snake_pkg.vhd`):
 
 ### Alterar um bloco
 
-1. Edite o `.vhd` do bloco.
+1. Edite o `.vhd` do bloco. Para a máquina de estados, edite o `controle_jogo.smf` no State
+   Machine Editor e gere o VHDL de novo (*Tools → Generate HDL File → VHDL*).
 2. Se mudou alguma porta: com o `.vhd` aberto, *File → Create/Update → Create Symbol Files for
    Current File*. Depois, no `.bdf`, clique com o botão direito no bloco → *Update Symbol or Block*.
 3. Se mudou uma porta do `logica_jogo.bdf`: com ele aberto, *File → Create/Update → Create Symbol
@@ -154,8 +163,12 @@ símbolos. Os barramentos seguem estes códigos (definidos em `snake_pkg.vhd`):
 - **Sem tearing.** A grade só é escrita com `vblank = '1'`. Cada passo (cerca de 10 clocks) e o
   reinício (cerca de 2050 clocks) começam no primeiro clock do retraço vertical, que dura 36 000
   clocks.
-- **Comida nunca sobre a cobra.** A FSM pega x e y do LFSR, descarta posições fora da grade, lê a
-  célula e só aceita se estiver vazia; senão tenta o próximo valor do LFSR.
+- **Máquina de estados separada dos dados.** O `controle_jogo.smf` só decide o próximo estado e
+  dá ordens (`ld_dir`, `ld_prox`, `cmd_mover`, ...). Os registradores ficam no `dados_jogo.vhd`, que
+  devolve as condições testadas nas transições (`tem_passo`, `vazia`, `cand_ok`, ...).
+- **Comida nunca sobre a cobra.** A máquina de estados pega x e y do LFSR, descarta posições fora
+  da grade, lê a célula e só aceita se estiver vazia; senão tenta o próximo valor do LFSR. A
+  primeira comida é sorteada no start, então o lugar dela depende de quando o jogador aperta.
 
 **Diferença em relação à proposta:** a proposta previa o joystick analógico, lido pelo ADC
 interno. A versão final usa os **botões digitais** do mesmo shield, com debounce. Por isso não há
@@ -189,18 +202,28 @@ C:\intelFPGA_lite\18.1\modelsim_ase\win32aloem\vsim.exe -c -do "do run_tb.do tb_
 
 | Testbench | O que verifica |
 |---|---|
-| `tb_vga_sync` | 3 quadros: período e largura de HSYNC/VSYNC (800×525), porches, 640×480 pixels visíveis, `frame_start` em (0,480) |
-| `tb_debounce` | Repique, glitch curto, aperto longo (1 pulso só), soltar sem pulso, dois botões ao mesmo tempo |
-| `tb_decod_direcao` | As 4 direções, direção mantida sem aperto, prioridade em aperto simultâneo, reset |
+| `tb_sincronismo_vga` | Esquemático `sincronismo_vga.bdf` + renderizador: período e largura de HSYNC/VSYNC (800×525), porches medidos pela cor, 640×480 pixels com cor, moldura alinhada, `vblank` e `frame_start` |
+| `tb_debounce` | Filtro real de 10 ms: repouso, glitch curto, aperto com repique (1 pulso só), soltar sem pulso, latência |
+| `tb_decod_direcao` | As 16 combinações de botões (prioridade), cada direção isolada, função `oposta()` |
 | `tb_lfsr` | Nunca vai para o estado nulo, período 65535, as 1200 células podem ser sorteadas |
 | `tb_pontuacao_bcd` | Conta de 0 a 120 (incluindo 99→100), zera, satura em 999 |
 | `tb_detector_colisao` | As 4 direções, as 4 bordas e os cantos, corpo, célula da cauda, comida |
 | `tb_corpo_cobra` | Reinício, mover, crescer, cabeça entrando na célula da cauda, 2100 passos dando a volta na fila |
-| `tb_logica_jogo` | Bloco `logica_jogo.bdf`: jogo inteiro contra um modelo de referência: reversão ignorada, 5 comidas, autocolisão, borda, reinício, sorteio da comida dirigido, nenhuma escrita fora do retraço |
+| `tb_logica_jogo` | Bloco `logica_jogo.bdf` (com a máquina de estados do `.smf`): jogo inteiro contra um modelo de referência: sem comida antes do start, reversão ignorada, 5 comidas, autocolisão, borda, reinício, sorteio da comida dirigido, nenhuma escrita fora do retraço |
 | `tb_sistema` | Top-level `snake_game.bdf` completo com a temporização VGA real. Aperta os botões e confere LEDs, displays e a **imagem VGA** capturada: INICIO → JOGANDO → GAME_OVER → INICIO |
 
-> O `tb_sistema` é lento (vários minutos), porque simula a temporização VGA real e o projeto
-> completo passa do tamanho recomendado para a edição gratuita do ModelSim.
+> O `tb_sistema` é muito lento (horas): ele simula cerca de 0,8 s de jogo com a temporização VGA
+> real e o debounce de 10 ms, e o projeto completo passa do tamanho recomendado para a edição
+> gratuita do ModelSim, que fica mais lenta (cerca de 1 minuto por milissegundo simulado). Por
+> isso o `-Rapido` o deixa de fora.
+
+### Forma de onda da máquina de estados (`vwf/`)
+
+A pasta `vwf/` tem um projeto pequeno (`controle_jogo_sim.qpf`) cujo top-level é só a máquina de
+estados, e a forma de onda `controle_jogo.vwf`. Para ver: abra o `controle_jogo_sim.qpf` no
+Quartus, depois o `controle_jogo.vwf`, e *Simulation → Run Functional Simulation*. As entradas
+levam a máquina por todos os estados: reinício, start, sorteio da comida (com candidato fora da
+grade e célula ocupada), um passo normal, um passo comendo, colisão e volta ao início.
 
 ---
 
@@ -208,12 +231,12 @@ C:\intelFPGA_lite\18.1\modelsim_ase\win32aloem\vsim.exe -c -do "do run_tb.do tb_
 
 | Recurso | Uso |
 |---|---|
-| Elementos lógicos | 710 / 49 760 (1 %) |
-| Registradores | 363 |
+| Elementos lógicos | 753 / 49 760 (2 %) |
+| Registradores | 372 |
 | Bits de memória | 26 624 (grade 2048×2 + fila 2048×11), em 4 blocos M9K |
 | PLLs | 1 / 4 |
 | Pinos | 92 / 360 |
-| Fmax (clk_pix) | 120 MHz (necessário: 25 MHz) |
+| Fmax (clk_pix) | 118 MHz (necessário: 25 MHz) |
 
 ---
 
@@ -224,8 +247,12 @@ snake_game/
 ├── snake_game.qpf / .qsf / .sdc   projeto Quartus, pinos e restrições de timing
 ├── snake_game.bdf                 top-level (esquemático)
 ├── logica_jogo.bdf / .bsf         bloco "Lógica do jogo" (esquemático) e seu símbolo
-├── *.vhd / *.bsf                  blocos em VHDL e seus símbolos; pll_sys.vhd é o IP da PLL
+├── sincronizador_botoes.bdf, sincronismo_vga.bdf   outros blocos em esquemático
+├── controle_jogo.smf              máquina de estados (State Machine Editor) -> controle_jogo.vhd
+├── *.vhd / *.bsf                  blocos em VHDL e seus símbolos; pll_sys.vhd é o IP da PLL,
+│                                  VGA_drvr.vhd é o driver VGA da disciplina
 ├── sim/     tb_*.vhd              testbenches, run_tb.do, rodar_testes.ps1
+├── vwf/                           projeto e forma de onda (.vwf) da máquina de estados
 │   └── gerado/                    VHDL gerado dos esquemáticos (recriado pelo rodar_testes.ps1)
 ├── extras/  video_teste.vhd       padrões de vídeo da etapa 1 (teste de placa), fora da compilação
 └── output_files/                  snake_game.sof / .pof (gerados pela compilação)
