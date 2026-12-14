@@ -15,7 +15,7 @@ Set-Location $PSScriptRoot
 # ------------------------------------------------ esquematicos -> VHDL
 New-Item -ItemType Directory -Force gerado | Out-Null
 Push-Location ..
-foreach ($bdf in 'sincronizador_botoes', 'logica_jogo', 'snake_game') {
+foreach ($bdf in 'sincronizador_botoes', 'sincronismo_vga', 'logica_jogo', 'snake_game') {
     $saida = & "$quartus\quartus_map.exe" --read_settings_files=on --write_settings_files=off `
         snake_game -c snake_game "--convert_bdf_to_vhdl=$bdf.bdf" 2>&1 | Out-String
     if ($saida -notmatch 'was successful') {
@@ -32,7 +32,7 @@ if ($SoGerar) { exit 0 }
 
 # ------------------------------------------------ testbenches
 $tbs = @(
-    'tb_vga_sync', 'tb_debounce', 'tb_decod_direcao',
+    'tb_sincronismo_vga', 'tb_debounce', 'tb_decod_direcao',
     'tb_lfsr', 'tb_pontuacao_bcd', 'tb_detector_colisao',
     'tb_corpo_cobra', 'tb_logica_jogo'
 )

@@ -440,34 +440,36 @@ refer to the applicable agreement for further details.
 		(text "start" (rect 178 59 200 71)(font "Arial" ))
 		(line (pt 216 64)(pt 200 64))
 	)
+	(drawing
+	)
 )
 (symbol
 	(rect 380 476 556 556)
-	(text "decod_direcao" (rect 5 0 62 12)(font "Arial" ))
-	(text "u_dir" (rect 8 64 20 76)(font "Arial" ))
+	(text "decod_direcao" (rect 5 0 75 12)(font "Arial" ))
+	(text "u_dir" (rect 8 64 31 76)(font "Arial" ))
 	(port
 		(pt 0 32)
 		(input)
-		(text "pulsos[3..0]" (rect 0 0 44 12)(font "Arial" ))
-		(text "pulsos[3..0]" (rect 21 27 65 39)(font "Arial" ))
+		(text "pulsos[3..0]" (rect 0 0 57 12)(font "Arial" ))
+		(text "pulsos[3..0]" (rect 21 27 78 39)(font "Arial" ))
 		(line (pt 0 32)(pt 16 32)(line_width 3))
 	)
 	(port
 		(pt 176 32)
 		(output)
-		(text "dir[1..0]" (rect 0 0 28 12)(font "Arial" ))
-		(text "dir[1..0]" (rect 127 27 155 39)(font "Arial" ))
+		(text "dir[1..0]" (rect 0 0 37 12)(font "Arial" ))
+		(text "dir[1..0]" (rect 127 27 164 39)(font "Arial" ))
 		(line (pt 176 32)(pt 160 32)(line_width 3))
 	)
 	(port
 		(pt 176 48)
 		(output)
-		(text "novo" (rect 0 0 20 12)(font "Arial" ))
-		(text "novo" (rect 135 43 155 55)(font "Arial" ))
-		(line (pt 176 48)(pt 160 48)(line_width 1))
+		(text "novo" (rect 0 0 24 12)(font "Arial" ))
+		(text "novo" (rect 135 43 159 55)(font "Arial" ))
+		(line (pt 176 48)(pt 160 48))
 	)
 	(drawing
-		(rectangle (rect 16 16 160 64)(line_width 1))
+		(rectangle (rect 16 16 160 64))
 	)
 )
 (symbol
@@ -642,7 +644,7 @@ refer to the applicable agreement for further details.
 )
 (symbol
 	(rect 1616 -80 1776 96)
-	(text "vga_sync" (rect 5 0 54 12)(font "Arial" ))
+	(text "sincronismo_vga" (rect 5 0 88 12)(font "Arial" ))
 	(text "u_vga" (rect 8 160 38 172)(font "Arial" ))
 	(port
 		(pt 0 32)
@@ -707,55 +709,8 @@ refer to the applicable agreement for further details.
 		(text "frame_start" (rect 91 123 148 135)(font "Arial" ))
 		(line (pt 160 128)(pt 144 128))
 	)
-	(parameter
-		"H_VISIVEL"
-		"640"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_FP"
-		"16"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_SYNC"
-		"96"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_BP"
-		"48"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_VISIVEL"
-		"480"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_FP"
-		"10"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_SYNC"
-		"2"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_BP"
-		"33"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"ATRASO_SYNC"
-		"2"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
 	(drawing
-		(rectangle (rect 16 16 144 160))
 	)
-	(annotation_block (parameter)(rect 1456 -168 1556 -88))
 )
 (symbol
 	(rect 1616 156 1824 300)
@@ -1364,10 +1319,9 @@ refer to the applicable agreement for further details.
 	(pt 2068 840)
 	(bus)
 )
-(text "JOGO DA COBRINHA (SNAKE) EM FPGA - TOP-LEVEL" (rect 0 -200 623 -178)(font "Arial" (font_size 14)(bold)))
-(text "DE10-Lite (MAX 10) + Joystick Shield V1 - VGA 640x480 a 60 Hz - clk_pix = 25 MHz" (rect 0 -168 523 -153)(font "Arial" (font_size 9)))
 (text "Clock e reset" (rect 380 -120 476 -104)(font "Arial" (font_size 10)(bold)))
 (text "Entradas do jogador" (rect 380 264 531 280)(font "Arial" (font_size 10)(bold)))
 (text "Logica do jogo" (rect 976 -120 1088 -104)(font "Arial" (font_size 10)(bold)))
 (text "Video" (rect 1616 -120 1659 -104)(font "Arial" (font_size 10)(bold)))
 (text "Pontuacao (displays) e indicadores" (rect 1616 360 1876 376)(font "Arial" (font_size 10)(bold)))
+(text "JOGO DA COBRINHA (SNAKE) EM FPGA" (rect 32 -176 496 -154)(font "Arial" (font_size 14)(bold)))

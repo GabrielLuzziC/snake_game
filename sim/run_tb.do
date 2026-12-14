@@ -1,5 +1,5 @@
-# Uso (no ModelSim, pasta sim):   do run_tb.do tb_vga_sync
-# Linha de comando:               vsim -c -do "do run_tb.do tb_vga_sync; quit -f"
+# Uso (no ModelSim, pasta sim):   do run_tb.do tb_sincronismo_vga
+# Linha de comando:               vsim -c -do "do run_tb.do tb_sincronismo_vga; quit -f"
 #
 # Os esquematicos (.bdf) entram na simulacao pelo
 # VHDL que o Quartus gera a partir deles, em sim/gerado/. O rodar_testes.ps1
@@ -21,11 +21,13 @@ vcom -2008 -quiet ../pontuacao_bcd.vhd
 vcom -2008 -quiet ../detector_colisao.vhd
 vcom -2008 -quiet ../corpo_cobra.vhd
 vcom -2008 -quiet ../fsm_jogo.vhd
-vcom -2008 -quiet ../vga_sync.vhd
+vcom -2008 -quiet ../VGA_drvr.vhd
+vcom -2008 -quiet ../sinais_quadro.vhd
 vcom -2008 -quiet ../renderizador.vhd
 vcom -2008 -quiet ../hex7seg.vhd
 vcom -2008 -quiet ../indicadores.vhd
 vcom -2008 -quiet gerado/sincronizador_botoes.vhd
+vcom -2008 -quiet gerado/sincronismo_vga.vhd
 vcom -2008 -quiet gerado/logica_jogo.vhd
 vcom -2008 -quiet gerado/snake_game.vhd
 vcom -2008 -quiet $tb.vhd

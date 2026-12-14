@@ -69,7 +69,9 @@ set_global_assignment -name VHDL_FILE corpo_cobra.vhd
 set_global_assignment -name VHDL_FILE detector_colisao.vhd
 set_global_assignment -name VHDL_FILE lfsr.vhd
 set_global_assignment -name VHDL_FILE pontuacao_bcd.vhd
-set_global_assignment -name VHDL_FILE vga_sync.vhd
+set_global_assignment -name VHDL_FILE VGA_drvr.vhd
+set_global_assignment -name VHDL_FILE sinais_quadro.vhd
+set_global_assignment -name BDF_FILE sincronismo_vga.bdf
 set_global_assignment -name VHDL_FILE renderizador.vhd
 set_global_assignment -name VHDL_FILE hex7seg.vhd
 set_global_assignment -name VHDL_FILE indicadores.vhd

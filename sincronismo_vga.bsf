@@ -21,7 +21,7 @@ refer to the applicable agreement for further details.
 (header "symbol" (version "1.1"))
 (symbol
 	(rect 16 16 176 192)
-	(text "vga_sync" (rect 5 0 46 12)(font "Arial" ))
+	(text "sincronismo_vga" (rect 5 0 80 12)(font "Arial" ))
 	(text "inst" (rect 8 160 20 172)(font "Arial" ))
 	(port
 		(pt 0 32)
@@ -86,53 +86,4 @@ refer to the applicable agreement for further details.
 		(text "frame_start" (rect 91 123 139 135)(font "Arial" ))
 		(line (pt 160 128)(pt 144 128)(line_width 1))
 	)
-	(parameter
-		"H_VISIVEL"
-		"640"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_FP"
-		"16"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_SYNC"
-		"96"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"H_BP"
-		"48"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_VISIVEL"
-		"480"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_FP"
-		"10"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_SYNC"
-		"2"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"V_BP"
-		"33"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(parameter
-		"ATRASO_SYNC"
-		"2"
-		""
-		(type "PARAMETER_SIGNED_DEC")	)
-	(drawing
-		(rectangle (rect 16 16 144 160)(line_width 1))
-	)
-	(annotation_block (parameter)(rect 176 -64 276 16))
 )

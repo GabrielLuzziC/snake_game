@@ -2,9 +2,10 @@
 -- renderizador.vhd
 -- Converte o conteudo da grade em cor de pixel.
 --
--- Pipeline (latencia total = 2 clocks, igual ao ATRASO_SYNC do vga_sync):
+-- Pipeline (latencia total = 2 clocks; por isso, no sincronismo_vga.bdf, o
+-- HSYNC/VSYNC passa por 2 flip-flops antes de sair):
 --   clock 0 : vid_pos = celula do pixel (x/16, y/16) -> endereco da RAM
---   clock 1 : RAM devolve vid_val; video_on e x,y (bits baixos) atrasados 1
+--   clock 1 : RAM devolve vid_val; video_on, x e y atrasados 1 (von_d, x_d, y_d)
 --   clock 2 : cor registrada nas saidas r, g, b
 --
 -- Cores: fundo (muda com o estado do jogo), corpo verde, cabeca verde-claro
