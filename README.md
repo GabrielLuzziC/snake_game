@@ -250,7 +250,7 @@ Para compilar sem o Signal Tap: *Assignments → Settings → Signal Tap Logic A
 
 ## 6. Resultados de síntese (Quartus 18.1, 10M50DAF484C7G)
 
-| Recurso | Uso (com o Signal Tap: 1 744 LEs, 1 181 registradores, 55 296 bits) |
+| Recurso | Uso (com o Signal Tap: 1 750 LEs, 1 181 registradores, 55 296 bits) |
 |---|---|
 | Elementos lógicos | 753 / 49 760 (2 %) |
 | Registradores | 372 |
@@ -265,7 +265,7 @@ Para compilar sem o Signal Tap: *Assignments → Settings → Signal Tap Logic A
 
 ```
 snake_game/
-├── snake_game.qpf / .qsf / .sdc   projeto Quartus, pinos e restrições de timing
+├── snake_game.qpf / .qsf          projeto Quartus e pinos
 ├── snake_game.bdf                 top-level (esquemático)
 ├── snake_game.stp                 configuração do Signal Tap
 ├── logica_jogo.bdf / .bsf         bloco "Lógica do jogo" (esquemático) e seu símbolo

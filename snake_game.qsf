@@ -51,7 +51,6 @@ set_global_assignment -name DEVICE_FILTER_SPEED_GRADE 7
 set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 256
 # ---------------------------------------------------------------- arquivos
 set_global_assignment -name VHDL_INPUT_VERSION VHDL_2008
-set_global_assignment -name SDC_FILE snake_game.sdc
 # esquematicos (top-level e logica do jogo)
 set_global_assignment -name BDF_FILE snake_game.bdf
 set_global_assignment -name BDF_FILE logica_jogo.bdf
@@ -186,7 +185,6 @@ set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ARDUINO_IO[6]
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ARDUINO_IO[7]
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to ARDUINO_IO[8]
 
-set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name ENABLE_SIGNALTAP ON
 set_global_assignment -name USE_SIGNALTAP_FILE snake_game.stp
 set_global_assignment -name SIGNALTAP_FILE snake_game.stp
@@ -309,3 +307,4 @@ set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_ADVANCED_TRIGGER_
 set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_TRIGGER_LEVEL_PIPELINE=1" -section_id auto_signaltap_0
 set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_ENABLE_ADVANCED_TRIGGER=0" -section_id auto_signaltap_0
 set_global_assignment -name SLD_FILE db/snake_game_auto_stripped.stp
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
