@@ -1,35 +1,32 @@
 --------------------------------------------------------------------------------
 -- tb_decod_direcao.vhd
--- Testbench autoverificavel do decodificador de direcao.
---   * direcao inicial apos reset = direita
---   * cada botao isolado leva a sua direcao, com 1 pulso em 'novo'
---   * sem apertos, a direcao se mantem
---   * apertos simultaneos respeitam a prioridade cima > direita > baixo > esquerda
+-- Testbench autoverificavel do decodificador de direcao (combinacional).
+--   * sem pulsos: novo = '0'
+--   * cada botao isolado leva a sua direcao, com novo = '1'
+--   * as 16 combinacoes de entrada respeitam a prioridade
+--     cima > direita > baixo > esquerda
+--   * funcao oposta() do pacote
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 use work.snake_pkg.all;
 
 entity tb_decod_direcao is
 end entity;
 
 architecture sim of tb_decod_direcao is
-    constant T_CLK : time := 40 ns;
-    signal clk    : std_logic := '0';
-    signal rst    : std_logic := '1';
-    signal parar  : boolean   := false;
     signal pulsos : std_logic_vector(3 downto 0) := "0000";
     signal dir    : direcao_t;
     signal novo   : std_logic;
 begin
 
-    clk <= not clk after T_CLK / 2 when not parar else '0';
-
     dut : entity work.decod_direcao
-        port map (clk => clk, rst => rst, pulsos => pulsos, dir => dir, novo => novo);
+        port map (pulsos => pulsos, dir => dir, novo => novo);
 
     estimulo : process
-        variable erros : natural := 0;
+        variable erros    : natural := 0;
+        variable esperado : direcao_t;
 
         procedure confere(cond : boolean; msg : string) is
         begin
@@ -38,43 +35,32 @@ begin
                 report "ERRO: " & msg severity error;
             end if;
         end procedure;
-
-        -- aplica um pulso de 1 clock e confere o resultado no clock seguinte
-        procedure aperta(p : std_logic_vector(3 downto 0); esperado : direcao_t; msg : string) is
-        begin
-            wait until falling_edge(clk);
-            pulsos <= p;
-            wait until falling_edge(clk);
-            pulsos <= "0000";
-            confere(dir = esperado, msg & ": direcao errada");
-            confere(novo = '1', msg & ": sem pulso 'novo'");
-            wait until falling_edge(clk);
-            confere(novo = '0', msg & ": 'novo' com mais de 1 clock");
-        end procedure;
     begin
-        rst <= '1';
-        wait for 5 * T_CLK;
-        wait until falling_edge(clk);
-        rst <= '0';
-        confere(dir = DIR_DIREITA, "direcao inicial");
+        pulsos <= "0000";
+        wait for 10 ns;
+        confere(novo = '0', "novo sem nenhum pulso");
 
-        aperta("0001", DIR_CIMA,     "cima");
-        aperta("0010", DIR_DIREITA,  "direita");
-        aperta("0100", DIR_BAIXO,    "baixo");
-        aperta("1000", DIR_ESQUERDA, "esquerda");
+        pulsos <= "0001"; wait for 10 ns; confere(dir = DIR_CIMA     and novo = '1', "cima");
+        pulsos <= "0010"; wait for 10 ns; confere(dir = DIR_DIREITA  and novo = '1', "direita");
+        pulsos <= "0100"; wait for 10 ns; confere(dir = DIR_BAIXO    and novo = '1', "baixo");
+        pulsos <= "1000"; wait for 10 ns; confere(dir = DIR_ESQUERDA and novo = '1', "esquerda");
 
-        wait for 50 * T_CLK;
-        confere(dir = DIR_ESQUERDA and novo = '0', "direcao nao se manteve sem apertos");
+        -- todas as combinacoes: confere a prioridade
+        for i in 1 to 15 loop
+            pulsos <= std_logic_vector(to_unsigned(i, 4));
+            wait for 10 ns;
+            if    pulsos(0) = '1' then esperado := DIR_CIMA;
+            elsif pulsos(1) = '1' then esperado := DIR_DIREITA;
+            elsif pulsos(2) = '1' then esperado := DIR_BAIXO;
+            else                       esperado := DIR_ESQUERDA;
+            end if;
+            confere(dir = esperado and novo = '1',
+                    "prioridade com pulsos = " & integer'image(i));
+        end loop;
 
-        aperta("1111", DIR_CIMA,     "simultaneo todos");
-        aperta("1010", DIR_DIREITA,  "simultaneo direita+esquerda");
-        aperta("1100", DIR_BAIXO,    "simultaneo baixo+esquerda");
-
-        -- reset volta para a direita
-        rst <= '1';
-        wait until falling_edge(clk);
-        rst <= '0';
-        confere(dir = DIR_DIREITA, "direcao apos reset");
+        pulsos <= "0000";
+        wait for 10 ns;
+        confere(novo = '0', "novo depois de soltar");
 
         -- funcao oposta() do pacote
         confere(oposta(DIR_CIMA, DIR_BAIXO) and oposta(DIR_DIREITA, DIR_ESQUERDA) and
@@ -87,7 +73,6 @@ begin
         else
             report "tb_decod_direcao: REPROVADO (" & integer'image(erros) & " erros)" severity failure;
         end if;
-        parar <= true;
         wait;
     end process;
 

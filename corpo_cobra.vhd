@@ -53,8 +53,8 @@ entity corpo_cobra is
 end entity;
 
 architecture rtl of corpo_cobra is
-    type estado_t is (OCIOSO, LIMPA, INI, MOV1, MOV2, MOV3, COMIDA);
-    signal estado : estado_t := OCIOSO;
+    type passo_t is (OCIOSO, LIMPA, INI, MOV1, MOV2, MOV3, COMIDA);
+    signal passo : passo_t := OCIOSO;
 
     type grade_ram_t is array (0 to 2047) of celula_t;
     type fila_ram_t  is array (0 to 2047) of pos_t;
@@ -88,30 +88,30 @@ begin
     begin
         if rising_edge(clk) then
             if rst = '1' then
-                estado     <= OCIOSO;
+                passo     <= OCIOSO;
                 ptr_cabeca <= (others => '0');
                 ptr_cauda  <= (others => '0');
                 comp_r     <= (others => '0');
             else
-                case estado is
+                case passo is
                     when OCIOSO =>
                         if cmd_reiniciar = '1' then
                             cnt    <= (others => '0');
-                            estado <= LIMPA;
+                            passo <= LIMPA;
                         elsif cmd_mover = '1' then
                             nova_r    <= unsigned(pos_cmd);
                             crescer_r <= crescer;
-                            estado    <= MOV1;
+                            passo    <= MOV1;
                         elsif cmd_comida = '1' then
                             nova_r <= unsigned(pos_cmd);
-                            estado <= COMIDA;
+                            passo <= COMIDA;
                         end if;
 
                     when LIMPA =>                         -- apaga as 2048 celulas
                         cnt <= cnt + 1;
                         if cnt = 2047 then
                             cnt    <= (others => '0');
-                            estado <= INI;
+                            passo <= INI;
                         end if;
 
                     when INI =>                           -- escreve a cobra inicial
@@ -122,7 +122,7 @@ begin
                             cauda_r    <= mk_pos(INI_X, INI_Y);
                             cabeca_r   <= mk_pos(INI_X + INI_COMP - 1, INI_Y);
                             comp_r     <= to_unsigned(INI_COMP, 11);
-                            estado     <= OCIOSO;
+                            passo     <= OCIOSO;
                         end if;
 
                     when MOV1 =>                          -- (1) apaga a cauda
@@ -131,21 +131,21 @@ begin
                         else
                             comp_r <= comp_r + 1;
                         end if;
-                        estado <= MOV2;
+                        passo <= MOV2;
 
                     when MOV2 =>                          -- (2) cabeca antiga vira corpo
                         ptr_cabeca <= ptr_cabeca + 1;
                         if crescer_r = '0' then
                             cauda_r <= f_q;               -- fila[ptr_cauda+1], lida em MOV1
                         end if;
-                        estado <= MOV3;
+                        passo <= MOV3;
 
                     when MOV3 =>                          -- (3) cabeca nova
                         cabeca_r <= nova_r;
-                        estado   <= OCIOSO;
+                        passo   <= OCIOSO;
 
                     when COMIDA =>
-                        estado <= OCIOSO;
+                        passo <= OCIOSO;
                 end case;
             end if;
         end if;
@@ -160,7 +160,7 @@ begin
         f_we    <= '0';
         f_waddr <= ptr_cabeca + 1;
         f_din   <= nova_r;
-        case estado is
+        case passo is
             when LIMPA =>
                 g_we   <= '1';
                 g_addr <= cnt;
@@ -221,7 +221,7 @@ begin
     end process;
 
     ------------------------------------------------------------ saidas
-    ocupado      <= '0' when estado = OCIOSO else '1';
+    ocupado      <= '0' when passo = OCIOSO else '1';
     consulta_val <= g_q_a;
     vid_val      <= g_q_b;
     cabeca       <= std_logic_vector(cabeca_r);
