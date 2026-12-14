@@ -18,7 +18,7 @@ entity gerador_tick is
         clk         : in  std_logic;
         rst         : in  std_logic;
         frame_start : in  std_logic;
-        velocidade  : in  std_logic_vector(1 downto 0);   -- SW(1 downto 0)
+        velocidade  : in  std_logic_vector(1 downto 0);
         tick        : out std_logic
     );
 end entity;

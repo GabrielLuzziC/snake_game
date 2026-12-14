@@ -1,10 +1,6 @@
 --------------------------------------------------------------------------------
 -- snake_pkg.vhd
 -- Constantes e funcoes usadas dentro dos blocos do jogo.
---
--- As portas dos blocos usam so std_logic e std_logic_vector, para que o
--- Quartus gere os simbolos (.bsf) e os blocos sejam ligados no esquematico
--- (.bdf). Os codigos abaixo dizem o que cada barramento carrega.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
