@@ -20,7 +20,8 @@ vcom -2008 -quiet ../lfsr.vhd
 vcom -2008 -quiet ../pontuacao_bcd.vhd
 vcom -2008 -quiet ../detector_colisao.vhd
 vcom -2008 -quiet ../corpo_cobra.vhd
-vcom -2008 -quiet ../fsm_jogo.vhd
+vcom -2008 -quiet ../controle_jogo.vhd
+vcom -2008 -quiet ../dados_jogo.vhd
 vcom -2008 -quiet ../VGA_drvr.vhd
 vcom -2008 -quiet ../sinais_quadro.vhd
 vcom -2008 -quiet ../renderizador.vhd

@@ -64,7 +64,9 @@ set_global_assignment -name VHDL_FILE debounce.vhd
 set_global_assignment -name BDF_FILE sincronizador_botoes.bdf
 set_global_assignment -name VHDL_FILE decod_direcao.vhd
 set_global_assignment -name VHDL_FILE gerador_tick.vhd
-set_global_assignment -name VHDL_FILE fsm_jogo.vhd
+set_global_assignment -name SMF_FILE controle_jogo.smf
+set_global_assignment -name VHDL_FILE controle_jogo.vhd
+set_global_assignment -name VHDL_FILE dados_jogo.vhd
 set_global_assignment -name VHDL_FILE corpo_cobra.vhd
 set_global_assignment -name VHDL_FILE detector_colisao.vhd
 set_global_assignment -name VHDL_FILE lfsr.vhd

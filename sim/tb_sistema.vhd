@@ -11,12 +11,12 @@
 -- roteiro confere a cobra, a comida e o fundo pelo que aparece na tela.
 --
 -- Roteiro (fluxo INICIO -> JOGANDO -> GAME_OVER -> INICIO):
---   1) apos o reset: LED de INICIO, pontuacao 000, cobra inicial e comida na tela
---   2) start pelo botao K do shield -> JOGANDO
+--   1) apos o reset: LED de INICIO, pontuacao 000, cobra inicial, sem comida
+--   2) start pelo botao K do shield -> JOGANDO, e a primeira comida aparece
 --   3) a cobra anda para a direita e come 2 comidas: cresce e pontua 001, 002
 --   4) cima, esquerda, baixo pelos botoes A, D, C -> bate no proprio corpo
 --      -> GAME_OVER (LED, fundo vermelho, cabeca laranja, imagem congelada)
---   5) start pelo KEY1 -> INICIO com estado limpo
+--   5) start pelo KEY1 -> INICIO com estado limpo (sem comida)
 --
 -- Para tornar o teste deterministico, o valor do LFSR e forcado durante o
 -- sorteio das comidas (a comida cai bem na frente da cobra).
@@ -235,13 +235,16 @@ begin
         confere(LEDR(9) = '1', "1) PLL nao travou");
         confere(LEDR(7) = '1' and LEDR(8) = '0', "1) LED de INICIO apagado");
         confere(placar = 0, "1) placar nao mostra 000");
-        confere_tela((19, 18, 17), (15, 15, 15), 21, 15, 'i', 'H', "1) tela inicial");
-        rnd_ext <= force rnd_de(22, 15);           -- 2a comida logo depois
+        confere_tela((19, 18, 17), (15, 15, 15), -1, -1, 'i', 'H', "1) tela inicial");
+        confere(conta('F') = 0, "1) nao devia haver comida antes do start");
 
         ------------------------------------------------ 2) start pelo botao K (D8)
         aperta(8);
         quadros(1);
         confere(LEDR(7) = '0' and LEDR(8) = '0', "2) start nao levou a JOGANDO");
+        quadros(1);                                -- a 1a comida ja esta na tela
+        confere(cel(21, 15) = 'F' and conta('F') = 1, "2) primeira comida fora de (21,15)");
+        rnd_ext <= force rnd_de(22, 15);           -- 2a comida logo depois
 
         ------------------------------------------------ 3) anda e come 2 comidas
         espera_passo(19, 15, hx, hy, "3) passo 1");
@@ -289,7 +292,7 @@ begin
         confere(LEDR(7) = '1' and LEDR(8) = '0', "5) reinicio nao levou a INICIO");
         confere(placar = 0, "5) placar nao zerou");
         confere_tela((19, 18, 17), (15, 15, 15), -1, -1, 'i', 'H', "5) tela apos reinicio");
-        confere(conta('F') = 1, "5) deve haver exatamente 1 comida");
+        confere(conta('F') = 0, "5) nao devia haver comida no INICIO");
 
         report "======================================================";
         if erros = 0 then

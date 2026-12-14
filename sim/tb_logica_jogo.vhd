@@ -1,7 +1,8 @@
 --------------------------------------------------------------------------------
 -- tb_logica_jogo.vhd
 -- Testbench autoverificavel do bloco logica_jogo (esquematico logica_jogo.bdf:
--- FSM + corpo + colisao + LFSR + pontuacao). O DUT e o VHDL gerado pelo Quartus
+-- controle_jogo (maquina de estados do .smf) + dados_jogo + corpo + colisao +
+-- LFSR + pontuacao). O DUT e o VHDL gerado pelo Quartus
 -- a partir do .bdf (sim/gerado/logica_jogo.vhd), ou seja, o proprio esquematico.
 -- O video e substituido por um gerador de vblank sintetico (quadro de 8000
 -- clocks, 3000 de retraco) e o tick chega num periodo que nao e multiplo do
@@ -13,12 +14,14 @@
 -- pela porta de video), que deve bater celula a celula com o modelo.
 --
 -- Roteiro:
---   1) INICIO: cobra inicial, 1 comida, nada se move sem start
+--   1) INICIO: cobra inicial, sem comida, nada se move sem start; o start
+--      sorteia a primeira comida
 --   2) reversao de 180 graus e ignorada
 --   3) persegue e come 5 comidas (cresce 1 por comida, pontua, comida nunca
 --      cai sobre a cobra)
 --   4) autocolisao -> GAME_OVER, tela congelada
---   5) start -> INICIO com estado limpo
+--   5) start -> INICIO com estado limpo; start de novo com o LFSR forcado
+--      (sorteio sobre o corpo, fora da grade e numa celula livre)
 --   6) colisao com a borda direita -> GAME_OVER
 --   7) start -> INICIO
 -- Monitor continuo: nenhuma escrita na grade fora do retraco vertical.
@@ -53,6 +56,7 @@ architecture sim of tb_logica_jogo is
 
     signal escritas_fora : natural := 0;   -- escritas na grade com vblank = '0'
     signal escritas      : natural := 0;
+    signal ticks_on      : boolean := true;  -- desliga os ticks no passo 5
 begin
     clk <= not clk after T_CLK / 2 when not parar else '0';
 
@@ -88,7 +92,9 @@ begin
             for i in 1 to TICK_PER - 1 loop
                 wait until rising_edge(clk);
             end loop;
-            tick <= '1';
+            if ticks_on then
+                tick <= '1';
+            end if;
             wait until rising_edge(clk);
             tick <= '0';
         end loop;
@@ -204,6 +210,21 @@ begin
             start <= '1';
             wait until falling_edge(clk);
             start <= '0';
+        end procedure;
+
+        -- espera o sorteio escrever a comida na grade (depois do start)
+        procedure espera_comida(msg : string) is
+            variable e0 : natural;
+        begin
+            e0 := escritas;
+            for i in 1 to 4 * QUADRO loop
+                wait until falling_edge(clk);
+                if escritas /= e0 then
+                    clocks(10);
+                    return;
+                end if;
+            end loop;
+            confere(false, msg & ": comida nao foi escrita (timeout)");
         end procedure;
 
         ------------------------------------------------------------ varredura
@@ -363,13 +384,16 @@ begin
         confere(estado = EST_INICIO, "1) estado apos reset nao e INICIO");
         confere(cabeca = mk_pos(19, 15) and comprimento = 3 and pontos = 0,
                 "1) cobra inicial errada");
-        varre("1) INICIO");
+        varre("1) INICIO", com_comida => false);
         clocks(3 * QUADRO);                               -- ticks chegam, mas sem start
         confere(cabeca = mk_pos(19, 15) and estado = EST_INICIO, "1) cobra andou sem start");
 
         aperta_start;
         clocks(2);
         confere(estado = EST_JOGANDO, "1) start nao levou a JOGANDO");
+        espera_comida("1) primeira comida");
+        confere(cabeca = mk_pos(19, 15), "1) cobra andou antes da primeira comida");
+        varre("1) primeira comida");
 
         ------------------------------------------------ 2) reversao de 180 graus
         passo(DIR_ESQUERDA, "2) reversao", res);           -- andando p/ direita
@@ -423,16 +447,22 @@ begin
                 "4) tela nao ficou congelada no GAME_OVER");
 
         ------------------------------------------------ 5) reinicio + sorteio dirigido
-        -- O LFSR e forcado a apontar para: (a) uma celula do corpo, (b) uma
-        -- posicao fora da grade, (c) uma celula livre. A comida so pode
-        -- aparecer em (c).
-        rnd_ext <= force rnd_de(18, 15);                  -- (a) corpo da cobra inicial
+        -- Depois do start, o LFSR e forcado a apontar para: (a) uma celula do
+        -- corpo, (b) uma posicao fora da grade, (c) uma celula livre. A comida
+        -- so pode aparecer em (c). Os ticks ficam desligados para a cobra nao
+        -- andar enquanto a grade e conferida.
         aperta_start;
         clocks(3 * QUADRO);
         modelo_inicial;
         confere(estado = EST_INICIO, "5) start apos GAME_OVER nao levou a INICIO");
         confere(cabeca = mk_pos(19, 15) and comprimento = 3 and pontos = 0,
                 "5) reinicio nao limpou o estado");
+        varre("5) INICIO sem comida", com_comida => false);
+        ticks_on <= false;
+        rnd_ext <= force rnd_de(18, 15);                  -- (a) corpo da cobra inicial
+        aperta_start;
+        clocks(2 * QUADRO);
+        confere(estado = EST_JOGANDO, "5) start nao levou a JOGANDO");
         varre("5a) sorteio sobre o corpo", com_comida => false);
         rnd_ext <= force rnd_de(45, 5);                   -- (b) x = 45 fora da grade
         clocks(2 * QUADRO);
@@ -442,9 +472,9 @@ begin
         rnd_ext <= release;
         confere(comida_pos = mk_pos(25, 20), "5c) comida nao foi para a celula livre");
         varre("5c) sorteio em celula livre");
+        ticks_on <= true;
 
         ------------------------------------------------ 6) borda direita
-        aperta_start;
         tent := 0;
         loop
             passo(DIR_DIREITA, "6) rumo a borda", res);
