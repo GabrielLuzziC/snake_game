@@ -225,11 +225,32 @@ Quartus, depois o `controle_jogo.vwf`, e *Simulation → Run Functional Simulati
 levam a máquina por todos os estados: reinício, start, sorteio da comida (com candidato fora da
 grade e célula ocupada), um passo normal, um passo comendo, colisão e volta ao início.
 
+### Signal Tap (`snake_game.stp`)
+
+O projeto já compila com o Signal Tap ligado. A captura mostra, no hardware, um passo da cobra:
+
+- **Clock de amostragem:** `clk_pix` (25 MHz), 1024 amostras.
+- **Gatilho:** subida de `cmd_mover`, com o gatilho no meio da janela.
+- **Sinais:** os comandos da máquina de estados (`clr_pendente`, `ld_dir`, `ld_prox`, `cmd_mover`,
+  `crescer`, `ld_rnd`, `cmd_comida`), as condições que ela testa (`inicio_vb`, `tem_passo`,
+  `det_fora`, `det_bate`, `det_comeu`, `cand_ok`, `vazia`, `ocupado`), `estado`, `tick`,
+  `vblank`, `start`, as direções e os pulsos dos botões.
+
+Para capturar: grave o `.sof`, abra o `snake_game.stp` (*Tools → Signal Tap Logic Analyzer*),
+selecione o USB-Blaster, clique em *Run Analysis* e jogue até a cobra andar. A sequência esperada
+é a mesma da forma de onda do `vwf/`: `inicio_vb` → `ld_dir` + `clr_pendente` → `ld_prox` → 2
+clocks de leitura da RAM → `cmd_mover`, tudo com `vblank = '1'`. Trocando o gatilho para
+`crescer`, a captura mostra a cobra comendo, seguida do sorteio da nova comida (`ld_rnd`,
+`cmd_comida`).
+
+Para compilar sem o Signal Tap: *Assignments → Settings → Signal Tap Logic Analyzer* e desmarque
+*Enable Signal Tap Logic Analyzer*.
+
 ---
 
 ## 6. Resultados de síntese (Quartus 18.1, 10M50DAF484C7G)
 
-| Recurso | Uso |
+| Recurso | Uso (com o Signal Tap: 1 744 LEs, 1 181 registradores, 55 296 bits) |
 |---|---|
 | Elementos lógicos | 753 / 49 760 (2 %) |
 | Registradores | 372 |
@@ -246,6 +267,7 @@ grade e célula ocupada), um passo normal, um passo comendo, colisão e volta ao
 snake_game/
 ├── snake_game.qpf / .qsf / .sdc   projeto Quartus, pinos e restrições de timing
 ├── snake_game.bdf                 top-level (esquemático)
+├── snake_game.stp                 configuração do Signal Tap
 ├── logica_jogo.bdf / .bsf         bloco "Lógica do jogo" (esquemático) e seu símbolo
 ├── sincronizador_botoes.bdf, sincronismo_vga.bdf   outros blocos em esquemático
 ├── controle_jogo.smf              máquina de estados (State Machine Editor) -> controle_jogo.vhd
