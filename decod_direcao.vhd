@@ -1,13 +1,7 @@
 --------------------------------------------------------------------------------
--- decod_direcao.vhd  (combinacional)
+-- decod_direcao.vhd
 -- Codificador de prioridade: converte os pulsos dos 4 botoes de direcao em
 -- um codigo de direcao (dir) e um aviso de pedido novo (novo).
---
---   * Apertos simultaneos (mesmo clock): prioridade fixa
---     cima > direita > baixo > esquerda.
---   * 'novo' vale '1' enquanto algum pulso estiver ativo (1 clock por aperto).
---   * Quem guarda o ultimo pedido e o bloco dados_jogo, que so le 'dir'
---     quando 'novo' = '1'. A rejeicao de inversao de 180 graus tambem fica la.
 --
 -- Entrada 'pulsos' indexada pelo codigo da direcao (snake_pkg):
 --   pulsos(0)=cima  pulsos(1)=direita  pulsos(2)=baixo  pulsos(3)=esquerda

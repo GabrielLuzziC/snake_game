@@ -1,9 +1,9 @@
 --------------------------------------------------------------------------------
 -- lfsr.vhd
 -- LFSR de 16 bits (Fibonacci), polinomio x^16 + x^14 + x^13 + x^11 + 1
--- (periodo maximo: 65535 estados, todos exceto o zero).
+--
 -- Roda livre a cada clock: o valor usado para sortear a comida depende do
--- instante em que o jogador age, o que torna a sequencia imprevisivel.
+-- instante em que o jogador age, o que torna o sorteio imprevisivel.
 -- Protecao: se cair no estado nulo (que trava um LFSR), recarrega a semente.
 --------------------------------------------------------------------------------
 library ieee;

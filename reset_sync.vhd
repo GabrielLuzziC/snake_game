@@ -10,7 +10,7 @@ entity reset_sync is
         clk         : in  std_logic;   -- clk_pix
         pll_locked  : in  std_logic;
         key_reset_n : in  std_logic;   -- KEY0, ativo em '0'
-        rst         : out std_logic    -- reset sincrono, ativo em '1'
+        rst         : out std_logic    -- ativo em '1'; liga na hora, desliga sincronizado
     );
 end entity;
 

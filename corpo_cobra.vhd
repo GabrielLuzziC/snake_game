@@ -2,26 +2,24 @@
 -- corpo_cobra.vhd
 -- Bloco "Corpo e comida": guarda o estado do campo e da cobra.
 --
--- Duas memorias (inferidas, em blocos M9K):
---   * grade : 2048 x 2 bits, uma celula por posicao (vazia/corpo/cabeca/comida).
+-- Duas memorias:
+--   - grade : 2048 x 2 bits, uma celula por posicao (vazia/corpo/cabeca/comida).
 --             Porta A: logica do jogo (leitura e escrita).
 --             Porta B: so leitura, para o renderizador de video.
---   * fila  : 2048 x 11 bits, fila circular com a posicao de cada segmento,
+--   - fila  : 2048 x 11 bits, fila circular com a posicao de cada segmento,
 --             da cauda (ptr_cauda) ate a cabeca (ptr_cabeca). Serve para saber
 --             qual celula apagar quando a cobra anda sem crescer.
 --
--- Comandos (pulso de 1 clock, aceitos so com ocupado = '0'):
---   cmd_reiniciar : limpa a grade (2048 clocks) e cria a cobra inicial
+-- Comandos:
+--   cmd_reiniciar : limpa a grade e cria a cobra inicial
 --   cmd_mover     : move a cabeca para pos_cmd; se crescer = '0', a cauda anda
---                   (4 clocks)
---   cmd_comida    : escreve comida em pos_cmd (2 clocks)
+--   cmd_comida    : escreve comida em pos_cmd
 --
 -- Consulta: com ocupado = '0', consulta_val traz o conteudo da celula
 -- consulta_pos com 1 clock de latencia.
 --
--- Ordem das escritas em um movimento: (1) apaga a cauda, (2) cabeca antiga
--- vira corpo, (3) escreve a cabeca nova. Assim a cobra pode entrar na celula
--- que a propria cauda esta deixando no mesmo passo.
+-- Ordem das escritas em um movimento: 
+-- (1) apaga a cauda, (2) a cabeca antiga vira corpo, (3) escreve a cabeca nova.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -58,8 +56,7 @@ architecture rtl of corpo_cobra is
 
     type grade_ram_t is array (0 to 2047) of celula_t;
     type fila_ram_t  is array (0 to 2047) of pos_t;
-    signal grade : grade_ram_t;   -- sem valor inicial: a FSM limpa a grade apos o reset
-                                  -- (inicializar RAM exige outro modo de configuracao da MAX 10)
+    signal grade : grade_ram_t;
     signal fila  : fila_ram_t;
 
     -- controle das memorias
@@ -125,7 +122,7 @@ begin
                             passo     <= OCIOSO;
                         end if;
 
-                    when MOV1 =>                          -- (1) apaga a cauda
+                    when MOV1 =>                          -- (1) apaga a cauda (se nao cresce)
                         if crescer_r = '0' then
                             ptr_cauda <= ptr_cauda + 1;
                         else

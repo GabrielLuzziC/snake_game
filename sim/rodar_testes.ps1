@@ -36,7 +36,7 @@ $tbs = @(
     'tb_lfsr', 'tb_pontuacao_bcd', 'tb_detector_colisao',
     'tb_corpo_cobra', 'tb_logica_jogo'
 )
-if (-not $Rapido) { $tbs += 'tb_sistema' }   # sistema completo: leva alguns minutos
+if (-not $Rapido) { $tbs += 'tb_sistema' }   # sistema completo: leva horas
 
 $falhas = 0
 foreach ($tb in $tbs) {

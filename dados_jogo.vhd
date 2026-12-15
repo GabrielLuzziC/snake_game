@@ -29,7 +29,7 @@ entity dados_jogo is
         tick         : in  std_logic;                      -- enable de movimento
         vblank       : in  std_logic;
         dir_pedida   : in  std_logic_vector(1 downto 0);
-        dir_novo     : in  std_logic;                      -- pulso: dir_pedida mudou
+        dir_novo     : in  std_logic;                      -- pulso: botao de direcao apertado
         rnd          : in  std_logic_vector(15 downto 0);  -- LFSR
         det_prox     : in  std_logic_vector(10 downto 0);  -- celula da frente
         consulta_val : in  std_logic_vector(1 downto 0);   -- conteudo da celula lida

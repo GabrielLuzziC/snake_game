@@ -1,9 +1,6 @@
 --------------------------------------------------------------------------------
 -- gerador_tick.vhd
--- Gera o enable de movimento do jogo (tick_jogo): 1 pulso a cada N quadros
--- de video. O pulso coincide com frame_start, ou seja, cai sempre no inicio
--- do retraco vertical. O jogo continua no mesmo clock de 25 MHz do video
--- (sem clock lento, sem cruzamento de dominios).
+-- Gera o enable de movimento do jogo (tick_jogo).
 --
 -- Velocidade (chaves SW1-SW0), com 60 quadros por segundo:
 --   00 -> N = 10 ( 6   passos/s)      10 -> N = 6 (10 passos/s)

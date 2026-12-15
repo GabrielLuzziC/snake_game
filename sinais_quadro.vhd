@@ -5,7 +5,7 @@
 -- Fora da area visivel, o VGA_drvr coloca o_pixel_y = 480 (V_display). Entao:
 --   vblank      : '1' durante todo o retraco vertical (y = 480)
 --   frame_start : pulso de 1 clock no inicio do retraco vertical (borda de
---                 subida do vblank: o mesmo truque do debounce)
+--                 subida do vblank: compara com o valor do clock anterior)
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;

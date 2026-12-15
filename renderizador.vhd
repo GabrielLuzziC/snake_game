@@ -7,10 +7,6 @@
 --   clock 0 : vid_pos = celula do pixel (x/16, y/16) -> endereco da RAM
 --   clock 1 : RAM devolve vid_val; video_on, x e y atrasados 1 (von_d, x_d, y_d)
 --   clock 2 : cor registrada nas saidas r, g, b
---
--- Cores: fundo (muda com o estado do jogo), corpo verde, cabeca verde-claro
--- (laranja no game over), comida vermelha. Cada segmento tem 1 pixel de
--- espaco na borda superior/esquerda, para a cobra parecer feita de blocos.
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -42,7 +38,6 @@ begin
         variable espaco, borda_arena, miolo_comida, canto_comida, brilho : boolean;
     begin
         if rising_edge(clk) then
-            -- Estagio 1: acompanha o tempo de leitura da RAM (1 clock de atraso)
             von_d <= video_on;
             x_d   <= unsigned(x);
             y_d   <= unsigned(y);
@@ -51,20 +46,20 @@ begin
             px := x_d(3 downto 0);
             py := y_d(3 downto 0);
 
-            -- Estagio 2: definicao das cores e formas
+            -- Definicao das cores e formas
             case estado is
                 when EST_INICIO    => fundo := x"113";
                 when EST_GAME_OVER => fundo := x"400";
                 when others        => fundo := x"111";   -- JOGANDO
             end case;
 
-            -- Linha fina de 2 pixels delimitando toda a arena (640x480)
-            borda_arena := (x_d < 2) or (x_d >= 638) or (y_d < 2) or (y_d >= 478);
+            -- Moldura da arena (640x480): 4 pixels na esquerda, 2 nos outros lados
+            borda_arena := (x_d < 4) or (x_d >= 638) or (y_d < 2) or (y_d >= 478);
 
             -- Separacao de 1 pixel entre os segmentos da cobra
             espaco := (px = 0) or (py = 0);
 
-            -- Geometria da comida arredondada (quadrado de 10x10 sem os 4 cantos)
+            -- Geometria da comida arredondada 
             miolo_comida := (px >= 3 and px <= 12) and (py >= 3 and py <= 12);
             canto_comida := ((px = 3 or px = 12) and (py = 3 or py = 12));
             brilho       := (px >= 5 and px <= 6) and (py >= 5 and py <= 6);
@@ -95,7 +90,7 @@ begin
                     cor := fundo;
             end case;
 
-            -- Sobrepoe a moldura da tela (exceto se a cobra encostar exatamente nela)
+            -- Sobrepoe a moldura da tela (so onde a celula esta vazia)
             if borda_arena and (vid_val = CEL_VAZIA) then
                 if estado = EST_GAME_OVER then
                     cor := x"F44";       -- Borda vermelha clara no Game Over
@@ -104,7 +99,7 @@ begin
                 end if;
             end if;
 
-            -- Fora da area visivel (blanking), VGA exige preto absoluto
+            -- Fora da area visivel
             if von_d = '0' then
                 cor := x"000";
             end if;

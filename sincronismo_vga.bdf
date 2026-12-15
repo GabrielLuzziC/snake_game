@@ -21,7 +21,7 @@ refer to the applicable agreement for further details.
 (header "graphic" (version "1.4"))
 (pin
 	(input)
-	(rect -64 0 120 16)
+	(rect 56 0 240 16)
 	(text "INPUT" (rect 141 0 169 10)(font "Arial" (font_size 6)))
 	(text "clk" (rect 5 0 19 17)(font "Intel Clear" ))
 	(pt 184 8)
@@ -37,7 +37,7 @@ refer to the applicable agreement for further details.
 )
 (pin
 	(input)
-	(rect -64 32 120 48)
+	(rect 56 32 240 48)
 	(text "INPUT" (rect 141 0 169 10)(font "Arial" (font_size 6)))
 	(text "rst" (rect 5 0 16 17)(font "Intel Clear" ))
 	(pt 184 8)
@@ -784,16 +784,6 @@ refer to the applicable agreement for further details.
 	(pt 1956 168)
 )
 (connector
-	(text "clk" (rect 126 -8 140 9)(font "Intel Clear" ))
-	(pt 120 8)
-	(pt 193 8)
-)
-(connector
-	(text "rst" (rect 126 24 137 41)(font "Intel Clear" ))
-	(pt 120 40)
-	(pt 193 40)
-)
-(connector
 	(text "<<__$DEF_ALIAS843>>" (rect 679 -8 791 9)(font "Intel Clear" )(invisible))
 	(pt 760 8)
 	(pt 480 8)
@@ -803,9 +793,16 @@ refer to the applicable agreement for further details.
 	(pt 432 8)
 	(pt 392 8)
 )
-(text "SINCRONISMO VGA (640x480 a 60 Hz)" (rect 0 -170 427 -148)(font "Arial" (font_size 14)(bold)))
-(text "VGA_drvr: driver VGA fornecido na disciplina (sem alteracoes). As entradas RGB dele ficam em GND:" (rect 0 -138 650 -123)(font "Arial" (font_size 9)))
-(text "a cor vai direto do renderizador para os pinos, e por isso o HSYNC/VSYNC passa por 2 flip-flops" (rect 0 -118 619 -103)(font "Arial" (font_size 9)))
-(text "(o renderizador leva 2 clocks para calcular a cor de cada pixel)." (rect 0 -98 403 -83)(font "Arial" (font_size 9)))
+(connector
+	(text "clk" (rect 246 -8 260 9)(font "Intel Clear" ))
+	(pt 240 8)
+	(pt 313 8)
+)
+(connector
+	(text "rst" (rect 246 24 257 41)(font "Intel Clear" ))
+	(pt 240 40)
+	(pt 313 40)
+)
+(text "SINCRONISMO VGA (640x480 a 60 Hz)" (rect 152 -106 579 -84)(font "Arial" (font_size 14)(bold)))
 (text "HSYNC/VSYNC atrasados 2 clocks" (rect 1340 -70 1567 -55)(font "Arial" (font_size 9)(bold)))
 (text "Sinais de quadro do jogo" (rect 760 206 924 221)(font "Arial" (font_size 9)(bold)))
